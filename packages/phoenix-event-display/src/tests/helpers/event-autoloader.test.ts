@@ -120,4 +120,24 @@ describe('EventAutoloader', () => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError.mock.calls[0][0].message).toContain('503');
   });
+
+  it.each([
+    ['/data/event1.json', 'https://example.com/data/event1.json'],
+    ['event1.json', 'https://example.com/events/event1.json'],
+    ['https://cdn.example.com/a.json', 'https://cdn.example.com/a.json'],
+  ])('should resolve the listing link %s', async (href, expected) => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `<a href="${href}">event</a>`,
+    } as any);
+    const autoloader = new EventAutoloader({
+      source: { type: 'apache-listing', url: 'https://example.com/events' },
+      onEvent: jest.fn(),
+      onError: jest.fn(),
+    });
+
+    await (autoloader as any).poll();
+
+    expect(global.fetch).toHaveBeenLastCalledWith(expected);
+  });
 });

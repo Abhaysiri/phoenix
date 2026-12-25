@@ -145,7 +145,11 @@ export class EventAutoloader {
    * for all .json and .xml files listed.
    */
   private parseApacheListing(html: string, baseUrl: string): string[] {
-    const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
+    // The listing URL may itself be relative to the page
+    const base = new URL(
+      baseUrl.endsWith('/') ? baseUrl : baseUrl + '/',
+      globalThis.location?.href,
+    );
 
     if (typeof DOMParser !== 'undefined') {
       const parser = new DOMParser();
@@ -155,15 +159,14 @@ export class EventAutoloader {
       return anchors
         .map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? '')
         .filter((href) => /\.(json|xml)(\.zip)?$/.test(href))
-        .map((href) => (href.startsWith('http') ? href : base + href));
+        .map((href) => new URL(href, base).href);
     }
 
     const matches: string[] = [];
     const regex = /href=["']([^"']+\.(?:json|xml)(?:\.zip)?)["']/gi;
     let match: RegExpExecArray | null;
     while ((match = regex.exec(html)) !== null) {
-      const href = match[1];
-      matches.push(href.startsWith('http') ? href : base + href);
+      matches.push(new URL(match[1], base).href);
     }
     return matches;
   }
