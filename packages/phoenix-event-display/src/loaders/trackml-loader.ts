@@ -172,6 +172,15 @@ export class TrackmlLoader extends PhoenixLoader {
       }
     }
 
+    // truth.csv is in hit_id order, which follows the detector volumes and not the
+    // path of the particle, so order the points by distance from the vertex
+    for (const { pos } of eventData.Tracks.Particles) {
+      const [vertex] = pos;
+      const distance = (point: number[]) =>
+        Math.hypot(...point.map((value, i) => value - vertex[i]));
+      pos.sort((a: number[], b: number[]) => distance(a) - distance(b));
+    }
+
     let numParticleStubs = 0;
     for (let j = 0; j < eventData.Tracks.Particles.length; j++) {
       if (eventData.Tracks.Particles[j].pos.length < 3) {

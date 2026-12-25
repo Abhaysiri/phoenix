@@ -118,4 +118,28 @@ describe('TrackmlLoader', () => {
       },
     ]);
   });
+
+  it('should order truth hits along the track, not by hit_id', () => {
+    trackmlLoader.processParticles(
+      ['particle_id,vx,vy,vz,px,py,pz,q,nhits', '101,0,0,0,1,0,-1,1,3'].join(
+        '\n',
+      ),
+    );
+    // hit_id follows the detector volumes, so a far endcap hit can come first
+    trackmlLoader.processTruth(
+      [
+        'hit_id,particle_id,tx,ty,tz,tpx,tpy,tpz,weight',
+        '10,101,30,0,-30,1,0,-1,1',
+        '25,101,10,0,-10,1,0,-1,1',
+        '30,101,20,0,-20,1,0,-1,1',
+      ].join('\n'),
+    );
+
+    expect(trackmlLoader.getEventData('1000').Tracks.Particles[0].pos).toEqual([
+      [0, 0, 0],
+      [10, 0, -10],
+      [20, 0, -20],
+      [30, 0, -30],
+    ]);
+  });
 });
