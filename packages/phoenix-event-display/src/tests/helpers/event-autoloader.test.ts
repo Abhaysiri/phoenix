@@ -120,4 +120,34 @@ describe('EventAutoloader', () => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError.mock.calls[0][0].message).toContain('503');
   });
+
+  it.each(['rest-endpoint', 'apache-listing'] as const)(
+    'should retry a file which failed to load (%s)',
+    async (type) => {
+      const onEvent = jest.fn();
+      const onError = jest.fn();
+      const file = 'https://example.com/events/event1.json';
+      // The first read catches the file while it is still being written
+      const reads = ['{"event": ', '{"event": 1}'];
+      global.fetch = jest.fn().mockImplementation(async (url: string) => ({
+        ok: true,
+        json: async () => ({ url: file }),
+        text: async () =>
+          url === file ? reads.shift() : '<a href="event1.json">event1</a>',
+      }));
+      const autoloader = new EventAutoloader({
+        source: { type, url: 'https://example.com/events/' },
+        onEvent,
+        onError,
+      });
+
+      await (autoloader as any).poll();
+      expect(onError).toHaveBeenCalledTimes(1);
+      await (autoloader as any).poll();
+      await (autoloader as any).poll();
+
+      expect(onEvent).toHaveBeenCalledTimes(1);
+      expect(onEvent).toHaveBeenCalledWith({ event: 1 });
+    },
+  );
 });
