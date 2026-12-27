@@ -50,6 +50,25 @@ describe('MakePictureComponent', () => {
     expect(component.height).toBe(25);
   });
 
+  it('should show the size that is used for the picture', () => {
+    const [width, height] = Array.from<HTMLInputElement>(
+      fixture.nativeElement.querySelectorAll('input[type="number"]'),
+    ).map((input) => Number(input.value));
+    expect([width, height]).toEqual([component.width, component.height]);
+  });
+
+  it('should disable picture creation while a size is empty or zero', () => {
+    component.setWidth('');
+    expect(component.disabled).toBe(true);
+    component.setHeight('100');
+    expect(component.disabled).toBe(true);
+    component.setWidth('200');
+    expect(component.width).toBe(200);
+    expect(component.disabled).toBe(false);
+    component.setHeight('0');
+    expect(component.disabled).toBe(true);
+  });
+
   it('should call makeScreenShot on eventDisplay', () => {
     component.makePicture();
     expect(mockEventDisplay.makeScreenShot).toHaveBeenCalled();

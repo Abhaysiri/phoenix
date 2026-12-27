@@ -5,11 +5,11 @@
   <button mat-menu-item (click)="$event.stopPropagation()" class="size-input">
     <label>width</label>
     <input
-      #width
+      #widthInput
       mapInput
       type="number"
-      [value]="3840"
-      (change)="setWidth(width.value)"
+      [value]="width"
+      (change)="setWidth(widthInput.value)"
       (click)="$event.stopPropagation()"
       [class.badSize]="disabled"
     />
@@ -17,11 +17,11 @@
   <button mat-menu-item (click)="$event.stopPropagation()" class="size-input">
     <label>height</label>
     <input
-      #height
+      #heightInput
       mapInput
       type="number"
-      [value]="2610"
-      (change)="setHeight(height.value)"
+      [value]="height"
+      (change)="setHeight(heightInput.value)"
       (click)="$event.stopPropagation()"
       [class.badSize]="disabled"
     />

@@ -33,13 +33,17 @@ export class MakePictureComponent implements OnInit, OnDestroy {
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
   }
 
-  setWidth(value) {
-    this.width = value;
-    this.disabled = false;
+  setWidth(value: string | number) {
+    this.width = Number(value);
+    this.validateSize();
   }
-  setHeight(value) {
-    this.height = value;
-    this.disabled = false;
+  setHeight(value: string | number) {
+    this.height = Number(value);
+    this.validateSize();
+  }
+  private validateSize() {
+    // An empty input reads as 0, which gives no picture at all
+    this.disabled = !(this.width >= 1 && this.height >= 1);
   }
   buttonText() {
     return 'Create picture';
