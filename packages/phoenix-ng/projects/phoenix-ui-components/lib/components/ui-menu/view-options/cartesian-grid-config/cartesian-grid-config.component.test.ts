@@ -37,6 +37,7 @@ describe('CartesianGridConfigComponent', () => {
     stopShifting: new ActiveVariable<boolean>(),
     origin: new Vector3(0, 0, 0),
     originChangedEmit: jest.fn().mockReturnThis(),
+    stopShiftingCartesianGrid: jest.fn(),
   };
 
   const mockData = {
@@ -283,5 +284,22 @@ describe('CartesianGridConfigComponent', () => {
     expect(xInput.value).toBe('1200.00');
     expect(yInput.value).toBe('-1500.00');
     expect(zInput.value).toBe('2500.00');
+  });
+
+  it('should move the grid once when values are saved during a pointer shift', () => {
+    const three = mockEventDisplay;
+    three.originChangedEmit.mockImplementation((origin: Vector3) =>
+      three.originChanged.update(origin),
+    );
+    three.stopShiftingCartesianGrid.mockImplementation(() =>
+      three.stopShifting.update(true),
+    );
+    component.cartesianPos = new Vector3();
+    component.shiftCartesianGridByPointer();
+    three.translateCartesianGrid.mockClear();
+
+    component.onSave(100, 0, 0);
+
+    expect(three.translateCartesianGrid).toHaveBeenCalledTimes(1);
   });
 });

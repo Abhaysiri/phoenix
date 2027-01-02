@@ -850,6 +850,13 @@ export class ThreeManager {
   }
 
   /**
+   * End an active shift of the cartesian grid, as a right click does.
+   */
+  public stopShiftingCartesianGrid() {
+    this.stopShiftingCallback?.();
+  }
+
+  /**
    * Remove the window listeners used while shifting the cartesian grid.
    */
   private removeShiftGridListeners() {

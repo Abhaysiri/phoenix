@@ -71,6 +71,8 @@ export class CartesianGridConfigComponent implements OnInit {
   }
 
   shiftCartesianGridByValues(position: Vector3) {
+    // An active pointer shift would move the grid a second time
+    this.eventDisplay.getThreeManager().stopShiftingCartesianGrid();
     this.translateGrid(position);
     this.eventDisplay.getThreeManager().originChangedEmit(position);
   }
