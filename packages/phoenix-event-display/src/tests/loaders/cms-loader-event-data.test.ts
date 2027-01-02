@@ -258,12 +258,33 @@ describe('CMSLoader event data conversion', () => {
       runNumber: undefined,
       eventNumber: undefined,
       ls: undefined,
+      orbit: undefined,
       time: undefined,
       Hits: undefined,
       Tracks: undefined,
       Jets: undefined,
       CaloClusters: undefined,
       MuonChambers: undefined,
+    });
+  });
+
+  it('shows the orbit of the displayed event, not of the last one read', () => {
+    const loader = new CMSLoader();
+    const event = (path: string, orbit: number) => ({
+      eventPath: path,
+      Collections: { Event_V2: [[1, 1, 7, orbit, 0, 1234]] },
+      Types: {},
+      Associations: {},
+    });
+    const events = loader.getAllEventsData([
+      event(eventPath, 11),
+      event('Events/Run_1/Event_2', 22),
+    ]);
+    (loader as any).eventData = events[eventPath];
+
+    expect(loader.getEventMetadata()).toContainEqual({
+      label: 'Orbit',
+      value: 11,
     });
   });
 });

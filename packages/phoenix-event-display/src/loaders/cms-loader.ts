@@ -153,6 +153,7 @@ export class CMSLoader extends PhoenixLoader {
       eventNumber: any;
       ls: any;
       time: any;
+      orbit: any;
       Hits: any;
       Tracks: any;
       Jets: any;
@@ -164,6 +165,7 @@ export class CMSLoader extends PhoenixLoader {
       eventNumber: eventInfo?.[1],
       ls: eventInfo?.[2],
       time: eventInfo?.[5],
+      orbit: eventInfo?.[3],
       Hits: {},
       Tracks: {},
       Jets: {},
@@ -601,11 +603,12 @@ export class CMSLoader extends PhoenixLoader {
    */
   getEventMetadata(): any[] {
     const metadata = super.getEventMetadata();
-    const eventInfo = this.data?.['Collections']?.['Event_V2']?.[0];
-    if (eventInfo?.[3]) {
+    // Not `this.data`, which is the last event converted, not the one shown
+    const orbit = (this.eventData as Record<string, any>)?.orbit;
+    if (orbit) {
       metadata.push({
         label: 'Orbit',
-        value: eventInfo[3],
+        value: orbit,
       });
     }
     return metadata;
