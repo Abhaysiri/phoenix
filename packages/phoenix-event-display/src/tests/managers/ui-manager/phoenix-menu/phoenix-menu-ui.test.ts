@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { Object3D } from 'three';
+import { BoxGeometry, Mesh, MeshPhongMaterial, Object3D } from 'three';
 import { InfoLogger } from '../../../../helpers/info-logger';
 import { ThreeManager } from '../../../../managers/three-manager';
 import { PhoenixMenuNode } from '../../../../managers/ui-manager/phoenix-menu/phoenix-menu-node';
@@ -547,5 +547,26 @@ describe('PhoenixMenuUI', () => {
 
       expect(foundNode2.name).toBe('testChild2');
     });
+  });
+
+  it('should show where the detector sliders stand, without applying it', () => {
+    phoenixMenuUI.addGeometryFolder();
+    const geometry = new Mesh(
+      new BoxGeometry(),
+      new MeshPhongMaterial({ opacity: 0.4 }),
+    );
+    geometry.name = 'Barrel';
+    phoenixMenuUI.addGeometry(geometry);
+
+    const slider = (node: PhoenixMenuNode, label: string) =>
+      node.configs.find((c) => c.type === 'slider' && c.label === label) as any;
+    const { geomFolder } = phoenixMenuUIPrivate;
+    const barrel = geomFolder.findInTree('Barrel');
+
+    expect(slider(geomFolder, 'Opacity').initialValue).toBe(1);
+    expect(slider(geomFolder, 'Scale').initialValue).toBe(1);
+    expect(slider(barrel, 'Opacity').initialValue).toBe(0.4);
+    // No `value`, so nothing is applied to the scene or saved with the state
+    expect(slider(barrel, 'Opacity').value).toBeUndefined();
   });
 });

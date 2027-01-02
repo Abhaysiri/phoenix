@@ -111,6 +111,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       .addConfig({
         type: 'slider',
         label: 'Opacity',
+        initialValue: 1,
         min: 0,
         max: 1,
         step: 0.01,
@@ -127,6 +128,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       .addConfig({
         type: 'slider',
         label: 'Scale',
+        initialValue: 1,
         min: 0,
         max: 20,
         step: 0.01,
@@ -186,6 +188,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
       .addConfig({
         type: 'slider',
         label: 'Opacity',
+        initialValue: material?.opacity ?? 1,
         min: 0,
         max: 1,
         step: 0.05,
@@ -591,6 +594,22 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
   }
 
   /**
+   * Get the opacity with which a collection is drawn.
+   * @param collectionName Name of the collection.
+   */
+  private getCollectionOpacity(collectionName: string): number {
+    const eventData = this.sceneManager?.getObjectByName?.(
+      SceneManager.EVENT_DATA_ID,
+    );
+    const collection = eventData && findCollection(eventData, collectionName);
+    let opacity: number;
+    collection?.traverse((object) => {
+      opacity ??= [(object as Mesh).material].flat()[0]?.opacity;
+    });
+    return opacity ?? 1;
+  }
+
+  /**
    * Add Draw Options folder to the menu.
    * @param collectionNode The parent node to attach folder to
    * @param collectionName The name of the collection
@@ -610,6 +629,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     drawOptionsNode.addConfig({
       type: 'slider',
       label: 'Opacity',
+      initialValue: this.getCollectionOpacity(collectionName),
       min: 0.1,
       step: 0.1,
       max: 1,
@@ -681,6 +701,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     drawOptionsNode.addConfig({
       type: 'slider',
       label: 'Extend radius',
+      initialValue: this.collectionExtendState[collectionName].radius,
       min: 100,
       max: 5000,
       step: 10,
@@ -720,6 +741,7 @@ export class PhoenixMenuUI implements PhoenixUI<PhoenixMenuNode> {
     this.labelsFolder.addConfig({
       type: 'slider',
       label: 'Size',
+      initialValue: 1,
       min: 0,
       max: 10,
       step: 0.01,

@@ -146,7 +146,7 @@
 
           <app-config-slider
             *ngSwitchCase="'slider'"
-            [value]="config.value"
+            [value]="config.value ?? config.initialValue"
             (onChange)="config.onChange($event); config.value = $event"
             [min]="config.min"
             [max]="config.max"

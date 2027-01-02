@@ -14,6 +14,11 @@ export type ConfigCheckbox = ConfigLabel & {
 
 /** Type for Phoenix menu node "slider" config. */
 export type ConfigSlider = ConfigLabel & {
+  /**
+   * Where the slider stands until it is moved. Unlike `value` it is only shown:
+   * it is not applied to the scene, neither now nor from a saved state.
+   */
+  initialValue?: number;
   value?: number;
   min: number;
   max: number;
