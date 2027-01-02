@@ -691,6 +691,10 @@ export class SelectionManager {
     const intersectedObject = this.intersectObject(event);
     this.applyIntersectionResult(intersectedObject);
 
+    // All calo cells of a collection are one object, so selecting it would
+    // select every cell. Like `highlightObject`, leave them to the hover.
+    if (intersectedObject?.userData?._isInstancedCaloCells) return;
+
     if (intersectedObject instanceof Mesh) {
       // Toggle selection of the clicked object
       const wasSelected = this.selectedObjects.has(intersectedObject);

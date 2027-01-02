@@ -84,6 +84,15 @@ describe('selecting the object at the pointer', () => {
     }
   };
 
+  it('should not select all calo cells when one is clicked', () => {
+    left.userData._isInstancedCaloCells = true;
+
+    canvas.dispatchEvent(new MouseEvent('mousedown', onLeft));
+    canvas.dispatchEvent(new MouseEvent('mouseup', onLeft));
+
+    expect(selected()).toEqual([]);
+  });
+
   describe('with a mouse', () => {
     const mouse = (type: string, point: Point) =>
       canvas.dispatchEvent(new MouseEvent(type, point));
