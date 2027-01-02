@@ -1,7 +1,19 @@
 /**
  * @jest-environment jsdom
  */
-import { Color, Group, Mesh, Object3D, Scene, ShaderMaterial } from 'three';
+import {
+  BoxGeometry,
+  Color,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  Scene,
+  ShaderMaterial,
+} from 'three';
+import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
 import { ExportManager } from '../../../managers/three-manager/export-manager';
 import { saveFile } from '../../../helpers/file';
 
@@ -108,5 +120,32 @@ describe('ExportManager', () => {
     expect(material.isMeshStandardMaterial).toBe(true);
     expect(material.color.getHex()).toBe(0x2194ce);
     expect(material.transparent).toBe(true);
+  });
+
+  it('should export every instance of an instanced mesh to OBJ', () => {
+    const scene = new Scene();
+    const cells = new InstancedMesh(
+      new BoxGeometry(1, 1, 1),
+      new MeshBasicMaterial(),
+      3,
+    );
+    cells.setMatrixAt(0, new Matrix4().makeTranslation(10, 0, 0));
+    cells.setMatrixAt(1, new Matrix4().makeTranslation(20, 0, 0));
+    // Hidden by a cut
+    cells.setMatrixAt(2, new Matrix4().makeScale(0, 0, 0));
+    scene.add(cells);
+
+    const parse = jest.spyOn(OBJExporter.prototype, 'parse');
+    exportManager.exportSceneToOBJ(scene);
+
+    const positions: number[] = [];
+    (parse.mock.calls[0][0] as Scene).traverse((object) => {
+      expect(object).not.toBeInstanceOf(InstancedMesh);
+      if (object instanceof Mesh) {
+        positions.push(object.matrixWorld.elements[12]);
+      }
+    });
+    expect(positions).toEqual([10, 20]);
+    parse.mockRestore();
   });
 });

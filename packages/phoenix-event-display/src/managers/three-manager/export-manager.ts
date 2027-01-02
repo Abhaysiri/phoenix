@@ -1,5 +1,14 @@
 import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
-import { Scene, Object3D, Mesh, MeshStandardMaterial, DoubleSide } from 'three';
+import {
+  Scene,
+  Object3D,
+  Mesh,
+  MeshStandardMaterial,
+  DoubleSide,
+  Group,
+  InstancedMesh,
+  Matrix4,
+} from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { saveFile } from '../../helpers/file';
 
@@ -14,8 +23,39 @@ export class ExportManager {
   public exportSceneToOBJ(scene: Scene) {
     // Instantiate a exporter
     const exporter = new OBJExporter();
+    this.expandInstancedMeshes(scene);
     const result = exporter.parse(scene);
     saveFile(result, 'phoenix-obj.obj', 'text/plain');
+  }
+
+  /**
+   * OBJ has no instancing, and the exporter writes an instanced mesh (the calo
+   * cells) as its single unit box. Replace each one with a mesh per instance.
+   * @param scene Copy of the scene which is about to be exported.
+   */
+  private expandInstancedMeshes(scene: Scene) {
+    const instancedMeshes: InstancedMesh[] = [];
+    scene.traverse((object) => {
+      if (object instanceof InstancedMesh) instancedMeshes.push(object);
+    });
+
+    const matrix = new Matrix4();
+    for (const instanced of instancedMeshes) {
+      const group = new Group();
+      group.applyMatrix4(instanced.matrix);
+      for (let i = 0; i < instanced.count; i++) {
+        instanced.getMatrixAt(i, matrix);
+        // Cells hidden by a cut are scaled to nothing
+        if (matrix.determinant() === 0) continue;
+        const cell = new Mesh(instanced.geometry, instanced.material);
+        cell.name = `${instanced.name}_${i}`;
+        cell.applyMatrix4(matrix);
+        group.add(cell);
+      }
+      instanced.parent.add(group);
+      instanced.removeFromParent();
+    }
+    scene.updateMatrixWorld(true);
   }
 
   /**
